@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>问数过程区改版</title>
-<meta name="description" content="问数过程区改版：进行中只显示最近三件事，完成后收成一行，结论下方给出取数依据（三个例子，演示数据）">
+<meta name="description" content="问数过程区改版的三种方案：进展加取数依据、按环节分组、现状只显示最新几条（三个例子，演示数据）">
 <style>
 :root{
   --bg:#f5f6fa; --card:#fff; --ink:#1d2130; --ink2:#4a5063; --mute:#8b90a1; --faint:#b4b8c5; --line:#ebedf3; --line2:#f2f3f7;
@@ -21,16 +21,19 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
 .sub{color:var(--ink2);margin:0 0 16px}
 .tag{display:inline-block;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:2px;font-weight:400}
 
-/* 例子切换 */
-.cases{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.case{appearance:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 14px;font:inherit;font-size:13px;color:var(--ink2);cursor:pointer;text-align:left;line-height:1.45}
-.case small{display:block;color:var(--mute);font-size:12px}
-.case:hover{border-color:#d9dce6}
-.case.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
-.case.on small{color:var(--brand-ink);opacity:.8}
+/* 方案 / 例子切换 */
+.pick{display:flex;align-items:stretch;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.pick .lab{flex:none;width:36px;font-size:12px;color:var(--mute);display:flex;align-items:center}
+.opt{appearance:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 14px;font:inherit;font-size:13px;color:var(--ink2);cursor:pointer;text-align:left;line-height:1.45}
+.opt small{display:block;color:var(--mute);font-size:12px}
+.opt:hover{border-color:#d9dce6}
+.opt.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
+.opt.on small{color:var(--brand-ink);opacity:.8}
+.pick.big .opt{font-weight:600;font-size:14px;padding:8px 16px}
+.pick.big .opt small{font-weight:400}
 
 /* 播放控制 */
-.player{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;margin-bottom:16px;position:sticky;top:8px;z-index:5;box-shadow:0 4px 16px rgba(30,35,60,.05)}
+.player{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;margin:6px 0 16px;position:sticky;top:8px;z-index:5;box-shadow:0 4px 16px rgba(30,35,60,.05)}
 .btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;height:32px;padding:0 12px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .btn:hover{border-color:#d9dce6;background:#fafbfd}
 .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -47,7 +50,7 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
 .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .pane{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;min-width:0}
 .pane-head{display:flex;align-items:baseline;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line2);background:#fcfcfe}
-.pane-head b{font-size:14px}
+.pane-head b{font-size:14px;white-space:nowrap}
 .pane-head span{color:var(--mute);font-size:12px}
 .chat{padding:18px 18px 22px;min-height:900px;position:relative}
 .ask{display:flex;justify-content:flex-end;margin-bottom:16px}
@@ -57,14 +60,14 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
 .bot-body{flex:1;min-width:0}
 .chev{width:14px;height:14px;color:var(--mute);transition:transform .3s;flex:none}
 
-/* ── 现在：逐条平铺 ── */
+/* ── 现在：逐条平铺（左栏与方案三共用行样式） ── */
 .old-head{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink2);font-size:14px;height:28px}
 .old-head .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--brand);border-top-color:transparent;animation:spin .9s linear infinite}
 .old-head.done .dot{border:0;background:var(--ok);animation:none;display:flex;align-items:center;justify-content:center}
 .old-head .dot svg{display:none;width:10px;height:10px;color:#fff}
 .old-head.done .dot svg{display:block}
 .old-list{border-top:1px solid var(--line);margin-top:8px}
-.old-row{display:none;align-items:center;gap:10px;padding:0 4px;height:38px;border-bottom:1px solid var(--line2);font-size:13.5px;color:var(--ink2)}
+.old-row{display:none;align-items:center;gap:10px;padding:0 4px;height:38px;flex:none;border-bottom:1px solid var(--line2);font-size:13.5px;color:var(--ink2)}
 .old-row.show{display:flex;animation:rowIn .35s ease both}
 .old-row .ic{flex:none;width:18px;height:18px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:flex;align-items:center;justify-content:center}
 .old-row .ic svg{width:11px;height:11px}
@@ -78,7 +81,7 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
 .old-collapse>div{overflow:hidden;min-height:0}
 .old-collapse.closed{grid-template-rows:0fr}
 
-/* ── 优化后 ── */
+/* ── 右栏三种方案的公共外框 ── */
 .proc{border:1px solid var(--line);border-radius:12px;background:#fff;transition:border-color .3s}
 .proc.done{border-color:transparent;background:transparent}
 .proc-head{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:42px}
@@ -89,6 +92,10 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
 .more{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mute);cursor:pointer;user-select:none;border-radius:6px;padding:2px 6px}
 .more:hover{background:var(--line2);color:var(--ink2)}
 .proc.full .more .chev{transform:rotate(180deg)}
+.s2,.s3{display:none}
+.compare[data-s="2"] .s2,.compare[data-s="3"] .s3{display:block}
+.compare[data-s="2"] .s1,.compare[data-s="3"] .s1{display:none}
+.compare:not([data-s="1"]) .basis{display:none!important}
 
 .st{flex:none;width:16px;height:16px;display:flex;align-items:center;justify-content:center;margin-top:2px}
 .st svg{width:16px;height:16px;display:none}
@@ -99,12 +106,15 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
 .is-warn>.st .ok{color:var(--warn)}
 .st .bad{color:var(--bad)}
 
-/* 滚动窗口：固定高度，只露最近三件事，新的从底部进来 */
+/* 方案一：滚动窗口，只露最近三件事 */
 .ulist{display:flex;flex-direction:column;justify-content:flex-end;max-height:118px;overflow:hidden;padding:0 14px 10px}
-.ulist.over{height:118px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34px);mask-image:linear-gradient(to bottom,transparent 0,#000 34px)}
+.ulist.over,.s3list.over{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34px);mask-image:linear-gradient(to bottom,transparent 0,#000 34px)}
+.ulist.over{height:118px}
 .proc.full .ulist{height:auto;max-height:none;-webkit-mask-image:none;mask-image:none;justify-content:flex-start}
 .proc.done:not(.full) .ulist{display:none}
-.proc.done.full .ulist{border:1px solid var(--line);border-radius:10px;margin-top:6px;padding-top:6px;background:#fff}
+.proc.done.full .ulist,.proc.done.full .secs,.proc.done.full .s3list{border:1px solid var(--line);border-radius:10px;margin-top:6px;padding-top:6px;background:#fff}
+
+/* 一件事（方案一、二共用） */
 .u{display:none;gap:10px;padding:4px 0;flex:none}
 .u.show{display:flex;animation:rowIn .35s ease both}
 .ut{flex:1;min-width:0}
@@ -121,6 +131,80 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
 .bar{flex:none;width:72px;height:3px;border-radius:3px;background:var(--line2);overflow:hidden;position:relative}
 .bar::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,var(--brand),transparent);animation:slide 1.1s ease-in-out infinite}
 .shimmer{background:linear-gradient(90deg,var(--mute) 0%,var(--mute) 40%,var(--brand) 50%,var(--mute) 60%,var(--mute) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2s linear infinite}
+
+/* 方案二：按环节分组 */
+.secs{padding:2px 14px 10px}
+.proc.done:not(.full) .secs{display:none}
+.sec{display:none;position:relative}
+.sec.show{display:block;animation:rowIn .35s ease both}
+.sec+.sec.show{margin-top:2px}
+.sh{display:flex;align-items:center;gap:10px;height:34px}
+.si{flex:none;width:26px;height:26px;border-radius:8px;background:var(--line2);color:var(--mute);display:flex;align-items:center;justify-content:center;transition:background .3s,color .3s}
+.si svg{width:15px;height:15px}
+.sec.act .si{background:var(--brand-soft);color:var(--brand)}
+.sec.fin .si{background:var(--ok-soft);color:var(--ok)}
+.sn{font-size:13.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.sec.act .sn{color:var(--ink)}
+.ss{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-variant-numeric:tabular-nums}
+.ss .b{color:var(--bad)}
+.sitems{display:none;padding:0 0 6px 36px;position:relative}
+.sitems::before{content:"";position:absolute;left:12px;top:0;bottom:8px;width:2px;border-radius:2px;background:var(--line2)}
+.sec.act .sitems,.proc.full .sitems{display:block}
+.chips{display:none;flex-wrap:wrap;gap:6px;margin:8px 0 0 2px}
+.proc.done:not(.full) .chips{display:flex}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 6px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12px;color:var(--ink2);white-space:nowrap}
+.chip svg{width:13px;height:13px;color:var(--ok)}
+.chip .b{color:var(--bad)}
+
+/* 方案三：现状只露最新四条 */
+.s3list{display:flex;flex-direction:column;justify-content:flex-end;max-height:162px;overflow:hidden;padding:0 10px 8px}
+.s3list.over{height:162px}
+.s3list .old-row:last-child{border-bottom:0}
+.proc.full .s3list{height:auto;max-height:none;-webkit-mask-image:none;mask-image:none;justify-content:flex-start}
+.proc.done:not(.full) .s3list{display:none}
+.s3wait{display:none;align-items:center;height:38px;flex:none;padding:0 4px;font-size:13px}
+.s3wait.show{display:flex}
+
+/* 展开后的内容 */
+.um.has,.old-row.has{cursor:pointer}
+.um .uc{flex:none;margin-left:auto;padding-left:6px;display:none}
+.um.has .uc{display:block}
+.u.open .um .uc{transform:rotate(180deg)}
+.ud,.od{display:none;margin:4px 0 6px;border:1px solid var(--line);border-radius:8px;background:#fafbfd;padding:8px 10px;font-size:12.5px;line-height:1.6;color:var(--ink2);font-weight:400;min-width:0}
+.u.open .ud{display:block}
+.old-row.open.show+.od{display:block;flex:none}
+.old-row.open .chev{transform:rotate(180deg)}
+.od{margin:4px 4px 8px 32px}
+.kv{display:grid;grid-template-columns:64px 1fr;gap:6px 10px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;min-width:0}
+.tagl{display:flex;flex-wrap:wrap;gap:4px 6px}
+.tg{border:1px solid var(--line);background:#fff;border-radius:6px;padding:0 6px;font-size:12px;white-space:nowrap}
+pre.code{margin:0;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;overflow-x:auto;color:#2b3045;background:#fff;border:1px solid var(--line2);border-radius:6px;padding:8px 10px}
+pre.code i{font-style:normal;color:var(--mute)}
+.dsub{margin-top:6px}
+.errl{margin:0;padding-left:18px;color:var(--bad)}
+.dnote{color:var(--mute);margin-top:6px}
+.dnote:first-child{margin-top:0}
+.dbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;font-size:12px;color:var(--mute)}
+.bgn{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding:6px 8px;border-radius:6px;background:#f1f4fb;color:var(--ink2)}
+.bgn:first-child{margin-top:0}
+.errw{display:none}
+.u.is-bad .errw{display:block}
+.dsub{color:var(--bad);font-weight:600}
+.dsub:first-child{margin-top:0}
+.sh{cursor:pointer}
+/* 方案二的“查资料”只有一件事，标题已写了结果：完成后直接露内容，不再重复一行 */
+#sec_prep .u:not(.is-run)>.st,#sec_prep .u:not(.is-run) .um{display:none}
+#sec_prep .u:not(.is-run) .ud{display:block;margin-top:0}
+.mini.on{background:var(--brand-soft);border-color:transparent}
+.sec.open .sitems{display:block}
+.chip{cursor:pointer}
+.bx:not(:empty){margin-top:8px;border:1px solid var(--line);border-radius:8px;background:#fafbfd;padding:8px 10px;font-size:12.5px}
+.dtab{border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.dtab th,.dtab td{padding:3px 14px 3px 0;text-align:left;border-bottom:1px solid var(--line2)}
+.dtab th{color:var(--mute);font-weight:500}
+.dtab td:last-child,.dtab th:last-child{text-align:right;padding-right:0}
 
 /* 结论 */
 .answer{display:none;margin-top:10px;font-size:14px;color:var(--ink)}
@@ -146,13 +230,13 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
 .axis div{display:flex;justify-content:space-between}
 .cursor{display:inline-block;width:7px;height:15px;background:var(--brand);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(2) infinite}
 
-/* 取数依据 */
+/* 取数依据（方案一） */
 .basis{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 .basis.show{display:block;animation:rowIn .4s ease both}
 .basis h5{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.5px}
 .basis dl{display:grid;grid-template-columns:64px 1fr;gap:4px 12px;margin:0;font-size:13px}
 .basis dt{color:var(--mute)}
-.basis dt.w,.basis dd.w{color:var(--warn)}
+.basis dt.w{color:var(--warn)}
 .basis dd{margin:0;color:var(--ink2);min-width:0}
 .basis .acts{display:inline-flex;gap:6px;margin-left:8px;vertical-align:1px}
 .mini{font-size:12px;line-height:20px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:0 8px;color:var(--brand-ink);white-space:nowrap;cursor:pointer}
@@ -162,11 +246,8 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
 .notes h2{font-size:18px;margin:0 0 12px}
 .lede{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;color:var(--ink2);font-size:14px;margin-bottom:12px}
 .lede b{color:var(--ink)}
-.points{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.point{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
-.point .n{font-size:12px;color:var(--brand-ink);font-weight:700;letter-spacing:.5px}
-.point h3{font-size:15px;margin:4px 0 6px}
-.point p{margin:0;color:var(--ink2);font-size:13px}
+.section p.para{margin:0 0 8px;font-size:13.5px;line-height:1.7;color:var(--ink2)}
+.section .tbl+p.para{margin:8px 0 0}
 .tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:13px}
 .tbl th,.tbl td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line2);vertical-align:top}
 .tbl th{background:#fafbfd;color:var(--ink2);font-weight:600;white-space:nowrap}
@@ -184,13 +265,12 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
 @keyframes shine{from{background-position:100% 0}to{background-position:-150% 0}}
 @keyframes blink{50%{opacity:0}}
 
-@media (max-width: 1000px){
-  .points{grid-template-columns:1fr}
-}
 @media (max-width: 860px){
   .wrap{padding:20px 16px 48px}
   h1{font-size:20px}
-  .case{flex:1;min-width:0;padding:6px 10px}
+  .pick .lab{width:100%}
+  .opt{flex:1;min-width:0;padding:6px 10px}
+  .pick.big .opt{padding:6px 10px;font-size:13px}
   .tabs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px;background:#fff}
   .tabs button{flex:1;border:0;background:#fff;height:36px;font:inherit;font-size:13px;color:var(--ink2);cursor:pointer}
   .tabs button.on{background:var(--brand-soft);color:var(--brand-ink);font-weight:600}
@@ -201,25 +281,27 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
   .scrub{order:5;flex-basis:100%}
   .clock{margin-left:auto}
   .avatar{display:none}
-  .ulist{height:130px}
   .dr,.axis{grid-template-columns:84px 1fr 44px}
   .basis dl{grid-template-columns:1fr;gap:0}
   .basis dd{margin-bottom:6px}
   .basis .acts{display:flex;margin:4px 0 0}
-  .tbl td.eg{display:none}
-  .tbl th.eg{display:none}
+  .tbl td.eg,.tbl th.eg{display:none}
+  .sitems{padding-left:12px}
+  .sitems::before{display:none}
 }
 @media (max-width: 520px){
-  .case small{display:none}
+  .opt small{display:none}
+  .tbl.cmp th:nth-child(4),.tbl.cmp td:nth-child(4){display:none}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>问数过程区：等待时看进展，完成后看依据<span class="tag">演示数据</span></h1>
-  <p class="sub">左边是现在的过程区，右边是改版方案，两边同步播放。三个例子的步骤取自真实轮次，表名和数值已改写。拖动进度条可以停在任意一帧；右边的“完整过程”可以点开。</p>
+  <h1>问数过程区改版：三种方案<span class="tag">演示数据</span></h1>
+  <p class="sub">左边是现在的过程区，右边是所选方案，两边同步播放。三个例子的步骤取自真实轮次，表名和数值已改写。拖动进度条可以停在任意一帧；右边过程区的展开按钮可以点。</p>
 
-  <div class="cases" id="cases"></div>
+  <div class="pick big" id="schemes"><span class="lab">方案</span></div>
+  <div class="pick" id="cases"><span class="lab">例子</span></div>
 
   <div class="player">
     <button class="btn primary" id="play"></button>
@@ -229,9 +311,9 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
     <div class="clock" id="clock">0.0 秒</div>
   </div>
 
-  <div class="tabs" id="tabs"><button data-t="old">现在</button><button data-t="new" class="on">优化后</button></div>
+  <div class="tabs" id="tabs"><button data-t="old">现在</button><button data-t="new" class="on">方案</button></div>
 
-  <div class="compare" id="compare" data-tab="new">
+  <div class="compare" id="compare" data-tab="new" data-s="1">
     <section class="pane" id="paneOld">
       <div class="pane-head"><b>现在</b><span>每个事件一行，按到达顺序平铺</span></div>
       <div class="chat">
@@ -249,53 +331,75 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
     </section>
 
     <section class="pane" id="paneNew">
-      <div class="pane-head"><b>优化后</b><span>等待时看最近三件事，完成后看取数依据</span></div>
+      <div class="pane-head"><b id="nName"></b><span id="nDesc"></span></div>
       <div class="chat">
         <div class="ask"><div class="q"></div></div>
         <div class="bot"><div class="avatar">Q</div><div class="bot-body">
-          <div class="proc" id="proc">
-            <div class="proc-head is-run" id="procHead">
-              <span class="st"><span class="spin"></span><svg class="ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.6" stroke-width="1.3"/><path d="M5.2 8.2l2 2 3.7-3.8"/></svg></span>
-              <span class="title" id="pTitle">正在分析</span>
-              <span class="meta" id="pMeta">0.0 秒</span>
-              <span class="more" id="more"><span id="moreText">完整过程</span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6l4 4 4-4"/></svg></span>
-            </div>
+          <!-- 方案一 -->
+          <div class="proc s1" id="p1">
+            <div class="proc-head" id="p1Head"></div>
             <div class="ulist" id="ulist"></div>
           </div>
+          <!-- 方案二 -->
+          <div class="proc s2" id="p2">
+            <div class="proc-head" id="p2Head"></div>
+            <div class="chips" id="chips"></div>
+            <div class="secs" id="secs"></div>
+          </div>
+          <!-- 方案三 -->
+          <div class="proc s3" id="p3">
+            <div class="proc-head" id="p3Head"></div>
+            <div class="s3list" id="s3list"></div>
+          </div>
           <div class="answer" id="nAns"></div>
-          <div class="basis" id="basis"><h5>取数依据</h5><dl id="basisDl"></dl></div>
+          <div class="basis" id="basis"><h5>取数依据</h5><dl id="basisDl"></dl><div class="bx" id="bx"></div></div>
         </div></div>
       </div>
     </section>
   </div>
 
   <div class="notes">
-    <h2>思路</h2>
-    <div class="lede">过程区现在同时在做两件事：<b>等待时告诉用户在做什么</b>，<b>完成后让用户相信这个数</b>。两件事挤在一个越拉越长的列表里，怎么排版都会乱。改版把它们拆开：等待时只看最近的进展，完成后过程收成一行，依据写在结论下面。三个例子里，现在的 15、26、21 行分别变成 8、10、9 件事，等待时任何时刻只露最近三件。</div>
-    <div class="points">
-      <div class="point"><div class="n">01</div><h3>进行中：最近三件事</h3><p>过程区高度固定，只露最近三件事，新的从底部进来，旧的往上淡出。正在做的那件事加粗，下面一行显示它的实时状态：写 SQL、后台执行、补查资料、重试都在这一处替换，不追加新行。改了做法的失败照样滚过去，用户看得到。</p></div>
-      <div class="point"><div class="n">02</div><h3>完成后：取数依据</h3><p>过程收成一行。结论下方列出用户核对结论时要看的几项：时间范围、口径、未经确认的假设、结论用的那条 SQL 和数据、中间换过几次做法。例 2 的结论建立在“时间列按 UTC 处理”这个推断上，这一项单独标出。</p></div>
-      <div class="point"><div class="n">03</div><h3>完整过程按需展开</h3><p>需要排查时点“完整过程”，看到的是同一个列表的全部内容：每件事一行，附结果。进行中也能点开，不用等跑完。</p></div>
+    <h2>三种方案对比</h2>
+    <table class="tbl cmp">
+      <thead><tr><th>方案</th><th>进行中看到</th><th>完成后看到</th><th>要改什么</th></tr></thead>
+      <tbody>
+        <tr><td>一 · 进展 + 取数依据</td><td>最近三件事（同一次查询合成一件），当前这件的状态原地替换</td><td>一行“分析完成”；结论下方列时间范围、口径、未确认假设、SQL 与数据、过程</td><td>前端重做过程区；后端给事件带查询编号、标出结论用的查询；取数模型声明口径与假设</td></tr>
+        <tr><td>二 · 按环节分组</td><td>查资料 / 查数据 / 计算核对 / 写结论四个环节，当前环节展开，其余只显示次数</td><td>一行“分析完成”，下面一排环节标签：各做了几次、失败几次</td><td>前端重做过程区；后端给事件带查询编号。环节按事件类型划分，现有事件已经够用</td></tr>
+        <tr><td>三 · 现状 + 缩略</td><td>和现在一样的行，只露最新 4 条，旧的往上淡出</td><td>一行“执行完成 · N 步 · N 秒”，点开看全部</td><td>只改前端展示，行的内容不动</td></tr>
+      </tbody>
+    </table>
+
+    <div class="section">
+      <h3>展开后的内容</h3>
+      <p class="para">内容块和现在一样：知识、指标、上下文、时间范围、数据表、表结构、SQL（可复制）、后台执行说明（可下载）、失败原因。区别在于挂在哪一行上。</p>
+      <table class="tbl">
+        <thead><tr><th>方案</th><th>点开哪里</th><th>看到什么</th></tr></thead>
+        <tbody>
+          <tr><td>一</td><td>“查资料”或某一次查询；完成后点取数依据里的 SQL / 数据</td><td>查资料：本轮带上的全部材料按类分行。查询：这次的 SQL、是否转后台、期间补查了什么、失败原因。依据里的 SQL 是结论实际用的那一条</td></tr>
+          <tr><td>二</td><td>环节标题展开该环节，再点其中一件事</td><td>同方案一。完成后点环节标签展开全部</td></tr>
+          <tr><td>三</td><td>和现在一样，点哪行看哪行</td><td>和现在完全相同。窗口按展开内容加长，点开的那行不会被新行挤出去</td></tr>
+        </tbody>
+      </table>
+      <p class="para">任何方案里点开内容都会停住自动折叠；方案一、三的窗口随展开内容加高，收起后恢复只露最近几条。</p>
     </div>
 
     <div class="section">
-      <h3>现在的行怎么变成“一件事”</h3>
+      <h3>方案一、二：现在的行怎么变成“一件事”</h3>
       <table class="tbl">
         <thead><tr><th>现在的行</th><th class="eg">例子</th><th>优化后</th></tr></thead>
         <tbody>
           <tr><td>同一次查询的多行</td><td class="eg">“…· SQL 已生成 · 23 行” 和 “…· 工具继续在后台执行”</td><td>按查询编号合成一件事，状态原地替换，行尾写结果</td></tr>
-          <tr><td>准备类步骤</td><td class="eg">已带上知识、已定位数据表、已确认时间范围、已读取表结构</td><td>连续出现的合成一件“查资料”；同一步重复出现只记一次；夹在查询之间的补查不单独成行，写进下一件事的状态</td></tr>
+          <tr><td>准备类步骤</td><td class="eg">已带上知识、已定位数据表、已确认时间范围、已读取表结构</td><td>连续出现的合成一件“查资料”；同一步重复出现只记一次；夹在查询之间的补查写进下一件事的状态</td></tr>
           <tr><td>后台任务的内务</td><td class="eg">已读取 · 后台任务、已翻看任务状态 · 执行语句、更新分析状态</td><td>不显示。这是取数模型在等后台查询，结果并到对应的那次查询上</td></tr>
           <tr><td>工具出错后原样重试</td><td class="eg">查询项目知识库需修正 ×3</td><td>不标红，写进当前状态：“补查项目知识未成功，重试 2 次”</td></tr>
           <tr><td>换了做法的失败</td><td class="eg">执行失败后缩小到单天重查</td><td>标红，行尾写失败原因和接下来怎么做</td></tr>
           <tr><td>沙箱计算</td><td class="eg">算逐日点击率、干净重算、生成中文列名明细表</td><td>每次一件事，按模型写的意图显示，不做合并猜测</td></tr>
-          <tr><td>很长的意图文字</td><td class="eg">探查 client_event_log 的时间列时区偏移与…</td><td>进行中完整换行显示；完成后单行省略，展开完整过程可看全</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="section">
-      <h3>取数依据的来源</h3>
+      <h3>方案一：取数依据的来源</h3>
       <table class="tbl">
         <thead><tr><th>项</th><th>取自</th><th>没有时</th></tr></thead>
         <tbody>
@@ -309,12 +413,11 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
     </div>
 
     <div class="section">
-      <h3>边界情况</h3>
+      <h3>三种方案共同的边界情况</h3>
       <ul class="rules">
-        <li>顺序以后端事件到达顺序为准，不预设阶段。探查、取数、核对、计算可以任意交替、反复出现。</li>
-        <li>结论用了哪次查询，需要后端明确标出；没有标出时取最后一次成功的查询。</li>
-        <li>“口径”和“假设”两项要靠取数模型在写结论前声明，属于协议新增；其余各项现有事件里都有。</li>
-        <li>用户停止或超时时，过程区停在当前这件事，收起后写明“在取数时停止”，不显示依据。</li>
+        <li>顺序以后端事件到达顺序为准，不预设先后。方案二的环节是分组而不是步骤条：流程回头再查数据时，回到“查数据”环节继续累加。</li>
+        <li>用户停止或超时时，过程区停在当前位置，收起后写明在哪一步停止；方案一不显示取数依据。</li>
+        <li>结论用了哪次查询需要后端明确标出；没有标出时取最后一次成功的查询。</li>
       </ul>
     </div>
   </div>
@@ -327,19 +430,41 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
   const DOC = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 1.8h5.2L12.5 5v9.2H4z"/><path d="M6 7.5h4.5M6 9.8h4.5M6 12h3"/></svg>';
   const BARS = '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="2.5" y="8" width="2.4" height="6" rx=".5"/><rect x="6.8" y="3" width="2.4" height="11" rx=".5"/><rect x="11.1" y="6" width="2.4" height="8" rx=".5"/></svg>';
   const CHEV = '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6l4 4 4-4"/></svg>';
-  const ST = '<span class="st"><span class="spin"></span>'
-    + '<svg class="ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.6" stroke-width="1.3"/><path d="M5.2 8.2l2 2 3.7-3.8"/></svg>'
+  const RING_OK = '<svg class="ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.6" stroke-width="1.3"/><path d="M5.2 8.2l2 2 3.7-3.8"/></svg>';
+  const ST = '<span class="st"><span class="spin"></span>' + RING_OK
     + '<svg class="bad" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="6.6" stroke-width="1.3"/><path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4"/></svg></span>';
-  const ACTS = '<span class="acts"><span class="mini">SQL</span><span class="mini">数据</span></span>';
+  const ACTS = '<span class="acts"><span class="mini" data-k="sql">SQL</span><span class="mini" data-k="data">数据</span></span>';
   const WAIT = '<span class="shimmer">小数点们正在排队站好，马上向你汇报</span>';
   const W = "正在写 SQL", Q = n => `SQL 已生成 · ${n} 行，正在查询`, BG = "查询较慢，已转后台执行";
+  const ico = p => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 
-  /* 每个例子：old = 现在逐条平铺的行 [时刻, 图标, 文案]；units = 优化后的一件事 {main, subs:[[时刻, 状态]], end:[时刻, 结果, 语气]} */
+  /* 方案二的环节：按事件类型划分（准备类工具 / SQL 查询 / 沙箱计算 / 结论） */
+  const STAGES = [
+    { k: "prep", name: "查资料", icon: ico('<path d="M2.5 3.5h3.8A1.7 1.7 0 0 1 8 5.2v8a1.4 1.4 0 0 0-1.4-1.4H2.5z"/><path d="M13.5 3.5H9.7A1.7 1.7 0 0 0 8 5.2v8a1.4 1.4 0 0 1 1.4-1.4h4.1z"/>') },
+    { k: "sql", name: "查数据", icon: ico('<ellipse cx="8" cy="4" rx="5" ry="1.9"/><path d="M3 4v8c0 1 2.2 1.9 5 1.9s5-.9 5-1.9V4"/><path d="M3 8c0 1 2.2 1.9 5 1.9s5-.9 5-1.9"/>') },
+    { k: "calc", name: "计算核对", icon: ico('<rect x="3" y="1.8" width="10" height="12.4" rx="1.6"/><path d="M5.5 4.8h5"/><path d="M5.6 8h.1M8 8h.1M10.4 8h.1M5.6 11h.1M8 11h.1M10.4 11h.1" stroke-width="1.9"/>') },
+    { k: "write", name: "写结论", icon: ico('<path d="M10.6 2.6l2.8 2.8L6 12.8H3.2V10z"/><path d="M9 4.2l2.8 2.8"/>') },
+  ];
+  const kindOf = u => u.main === "查资料" ? "prep" : u.main === "撰写结论" ? "write" : /^(探查|取数)：/.test(u.main) ? "sql" : "calc";
+
+  const SCHEMES = [
+    { tab: "方案一 · 进展 + 取数依据", sub: "最近三件事；完成后看依据", name: "方案一", desc: "等待时看最近三件事，完成后看取数依据" },
+    { tab: "方案二 · 按环节分组", sub: "四个环节，各带图标", name: "方案二", desc: "按查资料 / 查数据 / 计算核对 / 写结论分组" },
+    { tab: "方案三 · 现状 + 缩略", sub: "行不变，只露最新 4 条", name: "方案三", desc: "行和现在一样，只露最新 4 条" },
+  ];
+
+  /* 每个例子：old = 现在逐条平铺的行 [时刻, 图标, 文案]；units = 合并后的一件事 {main, subs:[[时刻, 状态]], end:[时刻, 结果, 语气]} */
   const CASES = [
     {
       tab: "例 1 · 追问后重算", sub: "现在 15 行 → 8 件事",
       q: "再统计这个类型的前一日18:00至当日09:30 对比过去7天同时段的",
       steps: 15, real: 191.0, done: 19, waitT: 16.4,
+      info: {
+        metrics: ["支付成功率", "支付订单数", "支付成功订单数", "支付金额", "下单人数", "支付人数", "客单价", "退款率"],
+        ctx: "近 1 轮：本类型前一日的支付成功率",
+        time: ["前一日 18:00 – 当日 09:30，对比过去 7 天同时段（库时偏移已由系统换算）"],
+        schema: ["dws_pay_order_hi（22 列）", "dim_pay_channel（9 列）"],
+      },
       old: [
         [0.5, "c", "分析思路 · 追问判定：判定本轮相对上一轮的变化项"],
         [1.2, "c", "分析思路 · 追问判定未完成（BadRequestError…"],
@@ -357,10 +482,14 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
       units: [
         { main: "查资料", subs: [[0.5, "判断本轮相对上一轮的变化"], [1.2, "追问判定未完成，按完整问题处理"], [1.8, "匹配到 8 个业务指标"], [2.3, "带入会话上下文"], [2.8, "读取表结构"], [3.3, "确认时间范围：前一日 18:00 – 当日 09:30"]],
           end: [3.6, "指标 8 个 · 时间范围已确认", "ok"] },
-        { main: "取数：按小时窗计算目标时段与过去 7 天各自同时段的支付成功率", subs: [[3.9, W], [5.0, Q(36)], [5.4, BG]], end: [7.0, "返回 9 行", "ok"] },
+        { main: "取数：按小时窗计算目标时段与过去 7 天各自同时段的支付成功率", subs: [[3.9, W], [5.0, Q(36)], [5.4, BG]], end: [7.0, "返回 9 行", "ok"],
+          sql: "-- 按小时窗：目标时段与过去 7 天各自同时段\nSELECT DATE(pay_hour - INTERVAL 18 HOUR) AS 夜窗起始日,\n       SUM(success_cnt) / SUM(order_cnt) AS 支付成功率\nFROM dws_pay_order_hi\nWHERE pay_hour >= '2026-11-23 18:00:00'\n  AND HOUR(pay_hour) NOT BETWEEN 10 AND 17\nGROUP BY 1" },
         { main: "核对：9 行结果的分组标签与数值", subs: [[7.2, "核对中"]], end: [8.4, "部分时段分组错位，需重算", "warn"] },
-        { main: "取数：用统一的夜窗起始日分桶重算 8 个时段", subs: [[8.6, W], [9.6, Q(16)]], end: [10.8, "执行失败：字段类型不匹配，改写重查", "bad"] },
-        { main: "取数：用 8 段独立时间窗 UNION ALL 重算各时段", subs: [[11.4, W], [12.4, Q(17)], [12.8, BG]], end: [14.2, "返回 8 行", "ok"] },
+        { main: "取数：用统一的夜窗起始日分桶重算 8 个时段", subs: [[8.6, W], [9.6, Q(16)]], end: [10.8, "执行失败：字段类型不匹配，改写重查", "bad"],
+          sql: "-- 统一夜窗起始日分桶，消除错位行\nSELECT window_day AS 夜窗起始日,\n       SUM(success_cnt) / SUM(order_cnt) AS 支付成功率\nFROM dws_pay_order_hi\nWHERE window_day >= DATE '2026-11-23'\nGROUP BY 1",
+          err: ["语句 1：window_day 是字符串，不能与 DATE 比较"] },
+        { main: "取数：用 8 段独立时间窗 UNION ALL 重算各时段", subs: [[11.4, W], [12.4, Q(17)], [12.8, BG]], end: [14.2, "返回 8 行", "ok"],
+          sql: "-- 8 段独立时间窗，逐段计算\nSELECT '11-23 起' AS 时段, SUM(success_cnt) / SUM(order_cnt) AS 支付成功率\nFROM dws_pay_order_hi\nWHERE pay_hour >= '2026-11-23 18:00:00' AND pay_hour < '2026-11-24 09:30:00'\nUNION ALL\nSELECT '11-24 起', SUM(success_cnt) / SUM(order_cnt)\nFROM dws_pay_order_hi\nWHERE pay_hour >= '2026-11-24 18:00:00' AND pay_hour < '2026-11-25 09:30:00'\n-- …共 8 段" },
         { main: "核对：8 段数值", subs: [[14.4, "核对中"]], end: [15.4, "无误", "ok"] },
         { main: "计算：合并成功率、日均值与升降百分点", subs: [[15.5, "计算中"]], end: [16.3, "完成", "ok"] },
         { main: "撰写结论", subs: [[16.4, WAIT]], end: [19, "完成", "ok"] },
@@ -382,6 +511,13 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
       tab: "例 2 · 反复探查时区", sub: "现在 26 行 → 10 件事",
       q: "帮我查下UTC时间11月30日12点-12月1日1点，进入过捕鱼玩法的玩家的客户端版本号分布",
       steps: 26, real: 459.9, done: 22, waitT: 19.8,
+      info: {
+        know: ["捕鱼玩法说明", "埋点规范", "客户端版本说明"],
+        ctx: "近 1 轮：捕鱼玩法的进入人数",
+        tables: ["client_event_log", "lobby_room_enter", "dws_fishing_user_di", "dim_user_device", "dim_app_version", "ods_client_log"],
+        know2: ["时区约定"],
+        schema: ["client_event_log（41 列）"],
+      },
       old: [
         [0.4, "c", "已带上 3 篇知识"], [0.8, "c", "已带入会话上下文"], [1.3, "c", "已定位 6 张相关数据表"],
         [1.7, "c", "已翻看任务状态 · 执行语句"], [2.1, "c", "已调取 1 条项目知识"], [2.6, "c", "已读取表结构"],
@@ -408,13 +544,21 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
         { main: "查资料", subs: [[0.4, "带上 3 篇知识"], [0.8, "带入会话上下文"], [1.3, "定位到 6 张相关数据表"], [2.1, "调取 1 条项目知识"], [2.6, "读取表结构"]],
           end: [2.9, "知识 3 篇 · 数据表 6 张", "ok"] },
         { main: "探查：事件日志的时间列时区，以及捕鱼进入事件的真实取值", subs: [[3.0, W], [3.6, Q(23)], [4.0, BG], [4.6, "补查项目知识未成功，重试中"], [5.4, "补查项目知识未成功，已重试 2 次，继续等查询"]],
-          end: [6.4, "执行失败：扫描范围过大，缩小到单天重查", "bad"] },
+          end: [6.4, "执行失败：扫描范围过大，缩小到单天重查", "bad"],
+          sql: "-- 时间列时区偏移与捕鱼进入事件的真实取值\nSELECT event_name, event_value, MIN(server_dt), MAX(server_dt), COUNT(*)\nFROM client_event_log\nWHERE server_dt >= '2026-11-29'\n  AND event_name LIKE '%fish%'\nGROUP BY 1, 2",
+          err: ["语句 1 扫描量超过上限，请缩小时间范围"] },
         { main: "探查：按单天看时间列时区与捕鱼进入事件取值", subs: [[6.8, W], [7.4, Q(23)], [7.8, BG]],
-          end: [9.0, "执行失败，改用小时级窄窗", "bad"] },
-        { main: "探查：用小时级窄窗看时间列极值与版本号格式", subs: [[9.3, W], [10.0, Q(4)]], end: [10.9, "返回 1 行", "ok"] },
-        { main: "探查：server_dt 与 client_dt 的时区偏移众数，判定 UTC 基准", subs: [[11.1, W], [11.8, Q(23)]], end: [12.7, "返回 60 行", "ok"] },
-        { main: "探查：进房事件按 server_dt 小时的分布", subs: [[12.9, W], [13.6, Q(6)], [14.0, BG]], end: [14.6, "返回 24 行", "ok"] },
-        { main: "取数：UTC 窗口内进入捕鱼房间的玩家，按版本号去重计数与占比", subs: [[14.8, W], [15.4, Q(27)], [15.8, BG]], end: [17.0, "返回 4 行", "ok"] },
+          end: [9.0, "执行失败，改用小时级窄窗", "bad"],
+          sql: "-- 单天：时间列时区与捕鱼进入事件取值\nSELECT event_name, event_value, MIN(server_dt), MAX(server_dt), COUNT(*)\nFROM client_event_log\nWHERE dt = '2026-11-30' AND event_name LIKE '%fish%'\nGROUP BY 1, 2",
+          err: ["语句 1 执行超时（300 秒）"] },
+        { main: "探查：用小时级窄窗看时间列极值与版本号格式", subs: [[9.3, W], [10.0, Q(4)]], end: [10.9, "返回 1 行", "ok"],
+          sql: "SELECT MIN(server_dt), MAX(server_dt), MIN(client_dt), MAX(client_dt), ANY_VALUE(app_version)\nFROM client_event_log\nWHERE dt = '2026-11-30' AND HOUR(server_dt) = 12" },
+        { main: "探查：server_dt 与 client_dt 的时区偏移众数，判定 UTC 基准", subs: [[11.1, W], [11.8, Q(23)]], end: [12.7, "返回 60 行", "ok"],
+          sql: "-- 两列时间差的分布，众数即时区偏移\nSELECT TIMESTAMPDIFF(MINUTE, client_dt, server_dt) DIV 60 AS 偏移小时, COUNT(*) AS 条数\nFROM client_event_log\nWHERE dt = '2026-11-30' AND HOUR(server_dt) = 12\nGROUP BY 1 ORDER BY 2 DESC" },
+        { main: "探查：进房事件按 server_dt 小时的分布", subs: [[12.9, W], [13.6, Q(6)], [14.0, BG]], end: [14.6, "返回 24 行", "ok"],
+          sql: "SELECT HOUR(server_dt) AS 小时, COUNT(DISTINCT user_id) AS 人数\nFROM lobby_room_enter\nWHERE dt = '2026-11-30'\nGROUP BY 1 ORDER BY 1" },
+        { main: "取数：UTC 窗口内进入捕鱼房间的玩家，按版本号去重计数与占比", subs: [[14.8, W], [15.4, Q(27)], [15.8, BG]], end: [17.0, "返回 4 行", "ok"],
+          sql: "-- UTC 窗口内进入捕鱼房间的玩家，按版本去重\nSELECT app_version AS 版本号,\n       COUNT(DISTINCT user_id) AS 玩家数,\n       COUNT(DISTINCT user_id) / SUM(COUNT(DISTINCT user_id)) OVER () AS 占比\nFROM lobby_room_enter\nWHERE server_dt >= '2026-11-30 12:00:00' AND server_dt < '2026-12-01 01:00:00'\n  AND room_type = 'fishing'\nGROUP BY 1 ORDER BY 2 DESC" },
         { main: "核对：版本分布 4 行与占比合计", subs: [[17.2, "核对中"], [18.6, "读取结果未成功，重读"]], end: [19.2, "无误", "ok"] },
         { main: "计算：补出第 4 个版本号与占比", subs: [[19.3, "计算中"]], end: [19.7, "完成", "ok"] },
         { main: "撰写结论", subs: [[19.8, WAIT]], end: [22, "完成", "ok"] },
@@ -435,8 +579,18 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
     },
     {
       tab: "例 3 · 先定口径再算", sub: "现在 21 行 → 9 件事",
-      q: "勋章入口 11.2 调整解锁等级后，每天的点击率有什么变化",
-      steps: 21, real: 186.3, done: 18, waitT: 15.6,
+      q: "从10.1之后到今天进行统计，并且给出点击率，即点击的人/解锁入口的人；同时注意勋章系统的解锁等级在11.2号从20级改到了50级",
+      steps: 21, real: 192.2, done: 18, waitT: 15.6,
+      info: {
+        know: ["勋章系统说明", "埋点规范", "活动配置说明"],
+        ctx: "近 1 轮：勋章系统入口的点击和个人页的点击统计",
+        time: ["2026-11-30 当日（本项目库时偏移 +2h，SQL 边界系统自动换算，勿手动加减）", "2026-10-01 ~ 2026-12-01（共 62 天）（本项目库时偏移 +2h，SQL 边界系统自动换算，勿手动加减）"],
+        history: "按你的要求读取了近 1 轮结论原文（含数值）",
+        tables: ["ads_badge_unlock_report_di", "ads_stamp_report_di", "ads_stamp_holding_rate_di", "ads_jackpot_exposure_di", "dws_eco_money_flow_di", "ads_jackpot_return_rate_di"],
+        know2: ["勋章系统说明（补读）", "埋点规范（补读）", "BBS 业务规则", "活动配置说明"],
+        know3: ["BBS 业务规则（补读）"],
+        schema: ["ads_badge_unlock_report_di（18 列）", "dwd_user_behavior_log_rt（34 列）", "dim_user_info_rt（20 列）"],
+      },
       old: [
         [0.4, "c", "已带上 3 篇知识"], [0.8, "c", "已带入会话上下文"], [1.2, "c", "已确认时间范围"], [1.6, "c", "已回看会话历史"],
         [2.0, "c", "已定位 6 张相关数据表"], [2.4, "c", "已调取 4 条项目知识"], [2.8, "c", "已确认时间范围"], [3.3, "c", "已读取 3 张表结构"],
@@ -449,34 +603,38 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
         [9.4, "c", "已定位 6 张相关数据表"],
         [10.4, "c", "沙箱核对全量等级分布与逐日点击覆盖，确定分母可算口径 · 沙箱计算完成"],
         [11.4, "d", "逐日点击人数(剔黑名单)与逐日等级达标候选分母(11.2分段)、全期汇总 · SQL 已生成 · 4 行"],
-        [12.6, "b", "逐日点击人数(剔黑名单)与逐日等级达标候选分母(11.2分段)、全期汇总 · 查询完成 · 返回 42 行 · 耗时 3.0 秒"],
+        [12.6, "b", "逐日点击人数(剔黑名单)与逐日等级达标候选分母(11.2分段)、全期汇总 · 查询完成 · 返回 62 行 · 耗时 3.0 秒"],
         [13.6, "c", "算逐日点击率(点击人数/等级达标人数)、11.2前后分段对比、全期概览 · 沙箱计算完成"],
         [14.6, "c", "干净重算逐日点击率与两段期间点击率、全期概览 · 沙箱计算完成"],
         [15.4, "c", "生成中文列名的逐日点击率明细表 · 沙箱计算完成"],
       ],
       units: [
-        { main: "查资料", subs: [[0.4, "带上 3 篇知识"], [0.8, "带入会话上下文"], [1.2, "确认时间范围：10-20 – 11-30"], [1.6, "回看会话历史"], [2.0, "定位到 6 张相关数据表"], [2.4, "调取 4 条项目知识"], [3.3, "读取 3 张表结构"]],
+        { main: "查资料", subs: [[0.4, "带上 3 篇知识"], [0.8, "带入会话上下文"], [1.2, "确认时间范围：10-01 – 12-01"], [1.6, "回看会话历史"], [2.0, "定位到 6 张相关数据表"], [2.4, "调取 4 条项目知识"], [3.3, "读取 3 张表结构"]],
           end: [3.5, "知识 3 篇 · 数据表 6 张 · 表结构 3 张", "ok"] },
         { main: "探查：解锁人数日报的覆盖、维度取值、入口埋点全期分布，以及今天是否有数", subs: [[3.6, W], [4.4, Q(8)], [4.8, BG], [5.6, "补查 1 条项目知识"]],
-          end: [6.8, "执行失败，换个方向探查", "bad"] },
-        { main: "探查：勋章与解锁相关的全部埋点事件名，以及点击用户的等级分布", subs: [[7.0, W], [7.8, Q(6)]], end: [9.0, "返回 159 行", "ok"] },
+          end: [6.8, "执行失败：缺少表权限，换个方向探查", "bad"],
+          sql: "-- 勋章解锁日报覆盖与维度取值\nSELECT MIN(log_date) AS min_dt, MAX(log_date) AS max_dt, COUNT(*) AS row_cnt\nFROM ads_badge_unlock_report_di;\n\n-- 入口点击埋点全期事件分布与最新时刻\nSELECT event_name, COUNT(*) AS cnt, COUNT(DISTINCT user_id) AS uv, MAX(server_time)\nFROM dwd_user_behavior_log_rt\nWHERE server_time >= '2026-10-01 02:00:00' AND event_name LIKE '%badge%'\nGROUP BY 1;\n\n-- 今天（12-01 业务日）点击埋点是否有数\nSELECT COUNT(*) AS cnt, MAX(server_time) AS max_t\nFROM dwd_user_behavior_log_rt\nWHERE server_time >= '2026-12-01 02:00:00'",
+          err: ["语句 1 缺少访问权限，请申请所需表权限", "语句 2 缺少访问权限，请申请所需表权限"] },
+        { main: "探查：勋章与解锁相关的全部埋点事件名，以及点击用户的等级分布", subs: [[7.0, W], [7.8, Q(6)]], end: [9.0, "返回 159 行", "ok"],
+          sql: "-- 全部勋章/解锁相关埋点事件名与量级\nSELECT event_name, COUNT(*) AS cnt, COUNT(DISTINCT user_id) AS uv\nFROM dwd_user_behavior_log_rt\nWHERE server_time >= '2026-10-01 02:00:00' AND event_name REGEXP 'badge|unlock'\nGROUP BY 1;\n\n-- 点击用户等级分布（按 11.2 前后分段，验证解锁等级 20→50）\nSELECT CASE WHEN server_time < '2026-11-02 02:00:00' THEN '10.1~11.1' ELSE '11.2~11.30' END AS 期间,\n       u.user_level, COUNT(DISTINCT b.user_id) AS uv\nFROM dwd_user_behavior_log_rt b JOIN dim_user_info_rt u USING (user_id)\nWHERE b.event_name = 'badge_entry_click'\nGROUP BY 1, 2" },
         { main: "核对：全量等级分布与逐日点击覆盖，确定分母口径", subs: [[9.2, "核对中"], [9.4, "补查数据表"]], end: [10.4, "分母用每天达到解锁等级的人数", "ok"] },
-        { main: "取数：逐日点击人数（剔除黑名单）与等级达标人数，按 11.2 前后分段", subs: [[10.6, W], [11.4, Q(4)]], end: [12.6, "返回 42 行", "ok"] },
+        { main: "取数：逐日点击人数（剔除黑名单）与等级达标人数，按 11.2 前后分段", subs: [[10.6, W], [11.4, Q(4)]], end: [12.6, "返回 62 行", "ok"],
+          sql: "-- 逐日点击人数（剔除黑名单）与当天达到解锁等级的人数；11.2 起解锁等级 20→50\nSELECT DATE(DATE_SUB(b.server_time, INTERVAL 2 HOUR)) AS 日期,\n       COUNT(DISTINCT b.user_id) AS 点击人数,\n       COUNT(DISTINCT CASE WHEN u.user_level >= IF(b.server_time < '2026-11-02 02:00:00', 20, 50) THEN u.user_id END) AS 达标人数\nFROM dwd_user_behavior_log_rt b JOIN dim_user_info_rt u USING (user_id)\nWHERE b.event_name = 'badge_entry_click' AND u.is_blacklist = 0\nGROUP BY 1" },
         { main: "计算：逐日点击率与 11.2 前后两段对比", subs: [[12.8, "计算中"]], end: [13.6, "完成", "ok"] },
         { main: "计算：重算逐日点击率与两段期间点击率", subs: [[13.8, "计算中"]], end: [14.6, "完成", "ok"] },
         { main: "整理：中文列名的逐日点击率明细表", subs: [[14.8, "整理中"]], end: [15.4, "完成", "ok"] },
         { main: "撰写结论", subs: [[15.6, WAIT]], end: [18, "完成", "ok"] },
       ],
       answer: [
-        ["lead", "11.2 调整解锁等级后，勋章入口日均点击率从 <b>6.8%</b> 升到 <b>9.4%</b>，提高 <b>2.6 个百分点</b>。"],
+        ["lead", "10-01 至今，勋章入口日均点击率在 11.2 解锁等级从 20 级改到 50 级后，从 <b>6.8%</b> 升到 <b>9.4%</b>，提高 <b>2.6 个百分点</b>。"],
         ["", "11.2 当天新旧等级切换，点击率 8.1%，介于两段之间。分母是每天达到解锁等级的人数，已剔除黑名单。"],
       ],
       chart: { type: "hb", title: "勋章入口日均点击率", lo: 0, hi: 12, ticks: ["0%", "6%", "12%"],
         rows: [["11.2 前", 6.8], ["11.2 当天", 8.1], ["11.2 后", 9.4, true]] },
       basis: [
-        ["时间范围", "10-20 – 11-30，按天，以 11.2 为界分两段"],
-        ["口径", "点击率 = 点击勋章入口人数 ÷ 当天达到解锁等级人数，剔除黑名单"],
-        ["数据", "1 条 SQL，返回 42 行" + ACTS],
+        ["时间范围", "10-01 – 12-01，共 62 天，按天，以 11.2 为界分两段；库时偏移 +2h 已自动换算"],
+        ["口径", "点击率 = 点击勋章入口人数 ÷ 当天达到解锁等级人数（11.2 前 20 级、之后 50 级），剔除黑名单"],
+        ["数据", "1 条 SQL，返回 62 行" + ACTS],
         ["过程", "探查 2 次（第 1 次执行失败），核对后定下分母口径再取数"],
       ],
     },
@@ -485,7 +643,70 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
   const $ = id => document.getElementById(id);
   const events = [];
   const on = (t, fn) => events.push({ t, fn });
-  let C, ansHtml, plainLen, chartHtml, BASIS_T, TOTAL;
+  let C, S = 1, ansHtml, plainLen, chartHtml, BASIS_T, TOTAL;
+  const OLD_ICON = { c: [CHECK, ""], x: [CROSS, "red"], d: [DOC, "blue"], b: [BARS, "blue"] };
+
+  /* 展开后的内容（三种方案共用同一套内容块） */
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const tags = a => `<span class="tagl">${a.map(x => `<span class="tg">${x}</span>`).join("")}</span>`;
+  const kv = rows => `<dl class="kv">${rows.filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
+  const sqlBox = sql => `<div class="dbar"><span>SQL</span><span class="mini cp">复制</span></div><pre class="code">${esc(sql).split("\n").map(l => /^\s*--/.test(l) ? `<i>${l}</i>` : l).join("\n")}</pre>`;
+  const bgBox = () => `<div class="bgn"><span>查询较慢，已转后台执行，结果回来后接着分析。</span><span class="mini">下载</span></div>`;
+  const errBox = a => `<div class="dsub">失败原因</div><ul class="errl">${a.map(x => `<li>${x}</li>`).join("")}</ul>`;
+  const note = s => `<div class="dnote">${s}</div>`;
+  const STD = new Set([W, BG]);
+  function prepDetail(I) {
+    return kv([
+      I.know && ["知识", tags(I.know)], I.metrics && ["指标", tags(I.metrics)],
+      I.ctx && ["上下文", I.ctx], I.time && ["时间范围", I.time.join("<br>")],
+      I.history && ["会话历史", I.history], I.tables && ["数据表", tags(I.tables)],
+      I.know2 && ["补读知识", tags(I.know2)], I.schema && ["表结构", tags(I.schema)],
+    ]);
+  }
+  function unitDetail(u) {
+    if (u.main === "查资料") return prepDetail(C.info);
+    if (!u.sql) return "";
+    const odd = u.subs.map(s => s[1]).filter(s => !STD.has(s) && !/^SQL 已生成/.test(s));
+    return sqlBox(u.sql) + (u.subs.some(s => s[1] === BG) ? bgBox() : "")
+      + (odd.length ? note("期间：" + odd.join("；")) : "")
+      + (u.err ? `<div class="errw">${errBox(u.err)}</div>` : "");
+  }
+  /* 现在的行 → 它原本就带的内容 */
+  function oldDetail([t, k, text], ctr) {
+    const I = C.info, u = C.units.find(x => x.sql && x.subs[0][0] <= t && t <= x.end[0] + 0.01);
+    if (/已带上 \d+ 篇知识/.test(text)) return kv([["知识", tags(I.know)]]);
+    if (/已匹配 \d+ 个业务指标/.test(text)) return kv([["指标", tags(I.metrics)]]);
+    if (/已带入会话上下文/.test(text)) return kv([["上下文", I.ctx]]);
+    if (/已确认时间范围/.test(text)) return kv([["时间范围", I.time[Math.min(ctr.time++, I.time.length - 1)]]]);
+    if (/已回看会话历史/.test(text)) return kv([["会话历史", I.history]]);
+    if (/已定位 \d+ 张相关数据表/.test(text)) return kv([["数据表", tags(I.tables)]]);
+    if (/已调取 \d+ 条项目知识/.test(text)) return kv([["知识", tags(ctr.know++ ? I.know3 || I.know2 : I.know2)]]);
+    if (/已读取.*表结构/.test(text)) return kv([["表结构", tags(I.schema)]]);
+    if (/查询项目知识库需修正/.test(text)) return note("检索参数不合法，已自动重试");
+    if (/追问判定未完成/.test(text)) return note("模型接口返回错误，按完整问题处理");
+    if (/后台任务(需修正|失败)/.test(text)) return u && u.err ? errBox(u.err) : note("读取后台结果未成功，已自动重读");
+    if (!u) return "";
+    if (k === "d") return sqlBox(u.sql);
+    if (/后台执行/.test(text)) return bgBox();
+    if (/执行失败/.test(text)) return sqlBox(u.sql) + (u.err ? errBox(u.err) : "");
+    if (/查询完成/.test(text)) return sqlBox(u.sql);
+    return "";
+  }
+  const oldRow = (row, id, ctr) => {
+    const [, k, text] = row, d = oldDetail(row, ctr);
+    return `<div class="old-row${d ? " has" : ""}" id="${id}"><span class="ic ${OLD_ICON[k][1]}">${OLD_ICON[k][0]}</span><span class="txt">${text}</span>${d ? CHEV : ""}</div>${d ? `<div class="od">${d}</div>` : ""}`;
+  };
+  const oldRows = (el, pre) => {
+    const ctr = { time: 0, know: 0 };
+    el.innerHTML = C.old.map((r, i) => oldRow(r, pre + i, ctr)).join("");
+    return [...el.querySelectorAll(".old-row")];
+  };
+  const unitRow = (u, id) => {
+    const d = unitDetail(u);
+    return `<div class="u is-run" id="${id}">${ST}<div class="ut"><div class="um"><span class="un">${u.main}</span><span class="ue"></span>${d ? `<span class="uc">${CHEV}</span>` : ""}</div><div class="us"><span class="ust"></span><span class="bar"></span></div>${d ? `<div class="ud">${d}</div>` : ""}</div></div>`;
+  };
+  const adopted = () => C.units.filter(u => u.sql && u.end[2] === "ok").pop();
+  const head = (n, more) => `${ST}<span class="title" id="t${n}">正在分析</span><span class="meta" id="m${n}"></span><span class="more" data-off="${more}">${more}${CHEV}</span>`;
 
   function setCase(i) {
     C = CASES[i];
@@ -500,16 +721,21 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
     document.querySelectorAll(".ask .q").forEach(el => { el.textContent = C.q; });
     $("basisDl").innerHTML = C.basis.map(([k, v, w]) => `<dt${w ? ' class="w"' : ""}>${k}</dt><dd>${v}</dd>`).join("");
     $("scrub").max = TOTAL.toFixed(2);
-    [...$("cases").children].forEach((b, j) => b.classList.toggle("on", j === i));
+    [...$("cases").querySelectorAll(".opt")].forEach((b, j) => b.classList.toggle("on", j === i));
     t = 0; reset(); seek(0);
   }
+  function setScheme(s) {
+    S = s;
+    $("compare").dataset.s = s;
+    $("nName").textContent = SCHEMES[s - 1].name;
+    $("nDesc").textContent = SCHEMES[s - 1].desc;
+    $("tabs").children[1].textContent = SCHEMES[s - 1].name;
+    [...$("schemes").querySelectorAll(".opt")].forEach((b, j) => b.classList.toggle("on", j === s - 1));
+  }
 
-  /* 现在：逐条平铺（照搬现网文案） */
+  /* 左栏：现在逐条平铺（照搬现网文案） */
   function buildOld() {
-    const icon = { c: [CHECK, ""], x: [CROSS, "red"], d: [DOC, "blue"], b: [BARS, "blue"] };
-    $("oList").innerHTML = C.old.map(([, k, text]) =>
-      `<div class="old-row"><span class="ic ${icon[k][1]}">${icon[k][0]}</span><span class="txt">${text}</span>${CHEV}</div>`).join("");
-    const rows = [...$("oList").children];
+    const rows = oldRows($("oList"), "o");
     C.old.forEach(([t], i) => on(t, () => rows[i].classList.add("show")));
     $("oWait").classList.remove("show");
     $("oHead").classList.remove("done");
@@ -518,30 +744,101 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
     on(C.done, () => { $("oHead").classList.add("done"); $("oCol").classList.add("closed"); });
   }
 
-  /* 优化后 */
-  function buildNew() {
-    $("proc").className = "proc";
-    $("procHead").className = "proc-head is-run";
-    $("pTitle").textContent = "正在分析";
+  /* 一件事的状态事件（方案一、二共用） */
+  function bindUnit(u, el, extra) {
+    const st = el.querySelector(".ust"), ue = el.querySelector(".ue"), um = el.querySelector(".um");
+    on(u.subs[0][0], () => { el.classList.add("show"); extra && extra.start && extra.start(); });
+    if (el.querySelector(".ud")) {
+      const q = u.subs.find(s => /^SQL 已生成/.test(s[1]));
+      on(q ? q[0] : u.end[0], () => um.classList.add("has"));
+    }
+    u.subs.forEach(([t, s]) => on(t, () => { st.innerHTML = s; }));
+    on(u.end[0], () => {
+      el.classList.remove("is-run");
+      el.classList.add("is-" + u.end[2]);
+      ue.textContent = u.end[1];
+      extra && extra.end && extra.end();
+    });
+  }
+  function doneHead(n) {
+    on(C.done, () => {
+      $("p" + n).classList.add("done");
+      $("p" + n + "Head").className = "proc-head is-ok";
+    });
+  }
+
+  /* 方案一 */
+  function buildS1() {
+    $("p1").className = "proc s1";
+    $("p1Head").className = "proc-head is-run";
+    $("p1Head").innerHTML = head(1, "完整过程");
     $("basis").classList.remove("show");
-    $("ulist").innerHTML = C.units.map((u, i) =>
-      `<div class="u is-run" id="u${i}">${ST}<div class="ut"><div class="um"><span class="un">${u.main}</span><span class="ue"></span></div><div class="us"><span class="ust"></span><span class="bar"></span></div></div></div>`).join("");
-    C.units.forEach((u, i) => {
-      const el = $("u" + i), st = el.querySelector(".ust"), ue = el.querySelector(".ue");
-      on(u.subs[0][0], () => el.classList.add("show"));
-      u.subs.forEach(([t, s]) => on(t, () => { st.innerHTML = s; }));
-      on(u.end[0], () => {
-        el.classList.remove("is-run");
-        el.classList.add("is-" + u.end[2]);
-        ue.textContent = u.end[1];
+    $("bx").innerHTML = ""; $("bx").dataset.k = "";
+    $("ulist").innerHTML = C.units.map((u, i) => unitRow(u, "a" + i)).join("");
+    C.units.forEach((u, i) => bindUnit(u, $("a" + i)));
+    doneHead(1);
+    on(BASIS_T, () => $("basis").classList.add("show"));
+  }
+
+  /* 方案二 */
+  function buildS2() {
+    $("p2").className = "proc s2";
+    $("p2Head").className = "proc-head is-run";
+    $("p2Head").innerHTML = head(2, "展开环节");
+    $("chips").innerHTML = "";
+    const groups = {};
+    STAGES.forEach(s => { groups[s.k] = { s, units: [], n: 0, bad: 0 }; });
+    C.units.forEach((u, i) => groups[kindOf(u)].units.push([u, i]));
+    $("secs").innerHTML = STAGES.filter(s => groups[s.k].units.length).map(s =>
+      `<div class="sec" id="sec_${s.k}"><div class="sh"><span class="si">${s.icon}</span><span class="sn">${s.name}</span><span class="ss"></span></div>`
+      + `<div class="sitems">${groups[s.k].units.map(([u, i]) => unitRow(u, "b" + i)).join("")}</div></div>`).join("");
+    const secs = () => [...$("secs").children];
+    const summary = g => {
+      if (g.s.k === "prep") return g.last || "";
+      if (g.s.k === "write") return "";
+      return `${g.n} 次` + (g.bad ? ` · <span class="b">${g.bad} 次失败</span>` : "");
+    };
+    STAGES.forEach(s => {
+      const g = groups[s.k];
+      g.units.forEach(([u, i]) => {
+        bindUnit(u, $("b" + i), {
+          start: () => {
+            const el = $("sec_" + s.k);
+            secs().forEach(x => x.classList.toggle("act", x === el));
+            el.classList.add("show");
+            el.classList.remove("fin");
+            el.querySelector(".ss").textContent = "进行中";
+          },
+          end: () => {
+            g.n++; if (u.end[2] === "bad") g.bad++; g.last = u.end[1];
+            const el = $("sec_" + s.k);
+            el.querySelector(".ss").innerHTML = summary(g) || "完成";
+            if (g.n === g.units.length) el.classList.add("fin");
+          },
+        });
       });
     });
     on(C.done, () => {
-      $("proc").classList.add("done");
-      $("procHead").className = "proc-head is-ok";
-      $("pTitle").textContent = "分析完成";
+      secs().forEach(x => x.classList.remove("act"));
+      $("chips").innerHTML = STAGES.filter(s => groups[s.k].units.length && s.k !== "write").map(s => {
+        const g = groups[s.k], txt = s.k === "prep" ? s.name : `${s.name} ${g.n} 次` + (g.bad ? `<span class="b">（${g.bad} 次失败）</span>` : "");
+        return `<span class="chip">${s.icon}${txt}</span>`;
+      }).join("");
     });
-    on(BASIS_T, () => $("basis").classList.add("show"));
+    doneHead(2);
+  }
+
+  /* 方案三 */
+  function buildS3() {
+    $("p3").className = "proc s3";
+    $("p3Head").className = "proc-head is-run";
+    $("p3Head").innerHTML = head(3, "展开全部");
+    const rows = oldRows($("s3list"), "c");
+    $("s3list").insertAdjacentHTML("beforeend", `<div class="s3wait shimmer" id="s3w">小数点们正在排队站好，马上向你汇报 · · ·</div>`);
+    C.old.forEach(([t], i) => on(t, () => rows[i].classList.add("show")));
+    on(C.waitT, () => $("s3w").classList.add("show"));
+    on(C.done, () => $("s3w").classList.remove("show"));
+    doneHead(3);
   }
 
   /* 结论：两边同一份，逐字输出 */
@@ -580,10 +877,14 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
   /* 播放器 */
   let t = 0, applied = 0, playing = true, speed = 1, last = performance.now(), holdUntil = 0, full = false;
   const real = x => Math.min(x, C.done) * (C.real / C.done);
+  function applyFull() {
+    ["p1", "p2", "p3"].forEach(id => $(id).classList.toggle("full", full));
+    document.querySelectorAll(".more").forEach(m => { m.firstChild.textContent = full ? "收起" : m.dataset.off; });
+  }
   function reset() {
     events.length = 0;
-    buildOld(); buildNew();
-    $("proc").classList.toggle("full", full);
+    buildOld(); buildS1(); buildS2(); buildS3();
+    applyFull();
     events.sort((a, b) => a.t - b.t);
     applied = 0; lastAns = "";
   }
@@ -593,16 +894,30 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
       if (a.effect && a.effect.getTiming().iterations !== Infinity) { try { a.finish(); } catch (e) {} }
     });
   }
+  /* 窗口只露最近几条；点开某条时窗口按内容高度加长，不把它挤出去 */
+  function fill(el, cap, box) {
+    if (el.closest(".proc").classList.contains("full")) { el.style.height = el.style.maxHeight = ""; el.classList.remove("over"); return; }
+    const open = [...el.querySelectorAll(".u.open .ud, .old-row.open.show + .od")];
+    const extra = open.reduce((s, d) => s + d.offsetHeight + 10, open.length ? 40 : 0);
+    const over = [...el.children].reduce((s, c) => s + c.offsetHeight, 0) > cap + extra;
+    el.classList.toggle("over", over);
+    el.style.maxHeight = (box + extra) + "px";
+    el.style.height = over ? (box + extra) + "px" : "";
+  }
   function seek(to, instant) {
     if (to < t) { reset(); t = 0; }
     t = to;
     while (applied < events.length && events[applied].t <= t) events[applied++].fn();
     drawAnswer(t, instant);
-    const ul = $("ulist"), h = [...ul.children].reduce((s, el) => s + el.offsetHeight, 0);
-    ul.classList.toggle("over", h > 108);
-    const r = real(t), done = t >= C.done;
-    $("oTitle").textContent = done ? `执行完成 · ${C.steps} 步 · ${C.real.toFixed(1)} 秒` : `正在分析 · 已处理 ${r.toFixed(1)} 秒`;
-    $("pMeta").textContent = done ? `用时 ${C.real.toFixed(1)} 秒` : `${r.toFixed(1)} 秒`;
+    fill($("ulist"), 108, 118);
+    fill($("s3list"), 154, 162);
+    const r = real(t), done = t >= C.done, shown = C.old.filter(([x]) => x <= t).length;
+    const total = `${C.real.toFixed(1)} 秒`;
+    $("oTitle").textContent = done ? `执行完成 · ${C.steps} 步 · ${total}` : `正在分析 · 已处理 ${r.toFixed(1)} 秒`;
+    $("t1").textContent = $("t2").textContent = done ? "分析完成" : "正在分析";
+    $("m1").textContent = $("m2").textContent = done ? `用时 ${total}` : `${r.toFixed(1)} 秒`;
+    $("t3").textContent = done ? "执行完成" : "正在分析";
+    $("m3").textContent = done ? `${C.steps} 步 · ${total}` : `已处理 ${r.toFixed(1)} 秒 · ${shown} 步`;
     $("scrub").value = t;
     $("clock").textContent = `${r.toFixed(1)} 秒`;
     if (instant) settle();
@@ -623,7 +938,12 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
       ? '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="3" width="2.8" height="10" rx=".6"/><rect x="9.2" y="3" width="2.8" height="10" rx=".6"/></svg><span>暂停</span>'
       : '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l7-4.5z"/></svg><span>播放</span>';
   }
-  $("cases").innerHTML = CASES.map((c, i) => `<button class="case" data-i="${i}">${c.tab}<small>${c.sub}</small></button>`).join("");
+  $("schemes").insertAdjacentHTML("beforeend", SCHEMES.map((c, i) => `<button class="opt" data-i="${i}">${c.tab}<small>${c.sub}</small></button>`).join(""));
+  $("cases").insertAdjacentHTML("beforeend", CASES.map((c, i) => `<button class="opt" data-i="${i}">${c.tab}<small>${c.sub}</small></button>`).join(""));
+  $("schemes").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    setScheme(+b.dataset.i + 1); seek(0); setPlaying(true);
+  };
   $("cases").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     setCase(+b.dataset.i); setPlaying(true);
@@ -641,18 +961,49 @@ h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:.2px}
     $("compare").dataset.tab = b.dataset.t;
     [...$("tabs").children].forEach(x => x.classList.toggle("on", x === b));
   };
-  $("more").onclick = () => {
-    full = !full;
-    $("proc").classList.toggle("full", full);
-    $("moreText").textContent = full ? "收起" : "完整过程";
-  };
+  $("paneNew").addEventListener("click", e => {
+    if (!e.target.closest(".more")) return;
+    full = !full; applyFull();
+    const keep = t; if (!playing) { seek(keep, true); }
+  });
+  /* 点开内容：暂停播放，免得下一轮重播把展开的内容冲掉 */
+  const hold = () => { setPlaying(false); seek(t, true); };
+  function toggleBasis(k) {
+    const bx = $("bx"), off = bx.dataset.k === k;
+    document.querySelectorAll(".basis .mini").forEach(m => m.classList.toggle("on", !off && m.dataset.k === k));
+    if (off) { bx.dataset.k = ""; bx.innerHTML = ""; return; }
+    bx.dataset.k = k;
+    bx.innerHTML = k === "sql" ? sqlBox(adopted().sql)
+      : `<table class="dtab"><thead><tr><th>${C.chart.rows.length > 4 ? "时段" : "分组"}</th><th>数值</th></tr></thead><tbody>${C.chart.rows.map(([a, v]) => `<tr><td>${a}</td><td>${v.toFixed(1)}%</td></tr>`).join("")}</tbody></table>`;
+  }
+  $("compare").addEventListener("click", e => {
+    const x = e.target, cp = x.closest(".cp");
+    if (cp) {
+      try { navigator.clipboard.writeText(cp.parentNode.nextElementSibling.textContent); } catch (err) {}
+      cp.textContent = "已复制"; setTimeout(() => { cp.textContent = "复制"; }, 1200);
+      return;
+    }
+    const m = x.closest(".basis .mini"); if (m) { toggleBasis(m.dataset.k); hold(); return; }
+    if (x.closest(".ud,.od,.bx")) return;
+    const r = x.closest(".old-row.has"); if (r) { r.classList.toggle("open"); hold(); return; }
+    const um = x.closest(".um.has"); if (um) { um.closest(".u").classList.toggle("open"); hold(); return; }
+    const sh = x.closest(".sh"); if (sh) { sh.parentNode.classList.toggle("open"); hold(); return; }
+    if (x.closest(".chip")) { full = true; applyFull(); hold(); }
+  });
 
   const q = new URLSearchParams(location.search);
-  const ci = Math.max(0, Math.min(CASES.length - 1, (parseInt(q.get("case"), 10) || 1) - 1));
-  setCase(ci);
+  const clamp = (v, n) => Math.max(1, Math.min(n, parseInt(v, 10) || 1));
+  setScheme(clamp(q.get("s"), 3));
+  setCase(clamp(q.get("case"), CASES.length) - 1);
   if (q.has("t")) {
-    if (q.has("full")) $("more").onclick();
+    if (q.has("full")) { full = true; applyFull(); }
     setPlaying(false); seek(parseFloat(q.get("t")), true);
+    (q.get("open") || "").split(",").filter(Boolean).forEach(id => {
+      if (id === "sql" || id === "data") return toggleBasis(id);
+      const el = $(id); if (!el) return;
+      (el.classList.contains("u") || el.classList.contains("old-row") ? el : el.closest(".sec") || el).classList.add("open");
+    });
+    seek(t, true);
   } else setPlaying(true);
   requestAnimationFrame(frame);
 })();
